@@ -31,8 +31,39 @@
     grid-template-columns: 420px 1fr;
     min-height:100vh;
   }
+
+  /* ---------- mobile tab switcher (hidden on desktop) ---------- */
+  .mobile-tabs{
+    display:none;
+    position:sticky;
+    top:0;
+    z-index:20;
+    background: var(--ink-2);
+    border-bottom: 1px solid var(--ink-3);
+  }
+  .mobile-tabs button{
+    flex:1;
+    background:none;
+    border:none;
+    color: var(--text-soft);
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    letter-spacing:0.04em;
+    padding: 14px 8px;
+    cursor:pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .mobile-tabs button.active{
+    color: var(--amber);
+    border-bottom-color: var(--amber);
+  }
+
   @media (max-width: 920px){
-    .app{grid-template-columns: 1fr;}
+    .app{ grid-template-columns: 1fr; }
+    .mobile-tabs{ display:flex; }
+    .panel, .preview-wrap{ display:none; }
+    .app.show-form .panel{ display:block; }
+    .app.show-preview .preview-wrap{ display:flex; }
   }
 
   /* ---------- LEFT: control panel ---------- */
@@ -249,14 +280,62 @@
   @media print{
     body{ background: white; }
     .panel{ display:none; }
+    .mobile-tabs{ display:none; }
+    .mobile-print-bar{ display:none; }
     .preview-wrap{ padding:0; background:white; }
     #paper{ box-shadow:none; max-width:100%; padding: 20px 40px; }
+  }
+
+  /* ---------- phone refinements ---------- */
+  @media (max-width: 560px){
+    .panel{ padding: 24px 18px 100px; }
+    .field-group{ margin-bottom: 20px; }
+    input, textarea{ font-size: 16px; padding: 11px 12px; } /* 16px avoids iOS zoom-on-focus */
+    .brand h1{ font-size: 19px; }
+    .tagline{ font-size: 12px; }
+
+    .preview-wrap{ padding: 16px 16px 90px; }
+    #paper{ padding: 32px 24px; min-height: auto; }
+    .p-name{ font-size: 24px; }
+    .p-role{ font-size: 13px; }
+    .p-contact{ font-size: 10.5px; gap: 4px 10px; }
+    .p-item-title{ font-size: 13px; }
+
+    .actions{ display:none; } /* replaced by the always-visible mobile bar below */
+  }
+
+  .mobile-print-bar{ display:none; }
+  @media (max-width: 920px){
+    .mobile-print-bar{
+      display:flex;
+      position: fixed;
+      left:0; right:0; bottom:0;
+      background: var(--ink-2);
+      border-top: 1px solid var(--ink-3);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .mobile-print-bar button{
+      width:100%;
+      background: var(--amber);
+      color: var(--ink);
+      border:none;
+      padding: 13px;
+      font-family:'JetBrains Mono', monospace;
+      font-weight:700;
+      font-size: 13px;
+      border-radius: 3px;
+    }
   }
 </style>
 </head>
 <body>
 
-<div class="app">
+<div class="app show-form" id="app-root">
+  <div class="mobile-tabs">
+    <button id="tab-form" class="active" onclick="switchTab('form')">✎ Forma</button>
+    <button id="tab-preview" onclick="switchTab('preview')">📄 Ko'rinish</button>
+  </div>
   <div class="panel">
     <div class="brand"><span class="mark">◆</span><h1>Rezyume Ustaxonasi</h1></div>
     <p class="tagline">Ma'lumotlarni to'ldiring — o'ng tomonda rezyumangiz jonli tarzda shakllanadi. Tayyor bo'lgach, PDF sifatida yuklab oling.</p>
@@ -330,6 +409,10 @@
       </div>
     </div>
   </div>
+</div>
+
+<div class="mobile-print-bar">
+  <button onclick="window.print()">PDF sifatida yuklab olish</button>
 </div>
 
 <script>
@@ -455,6 +538,23 @@ function render(){
       .map(s => `<span class="p-skill">${escapeHtml(s)}</span>`).join('');
   } else {
     skillsEl.innerHTML = '<span class="p-empty">Ko\'nikmalaringizni kiriting.</span>';
+  }
+}
+
+function switchTab(which){
+  const root = document.getElementById('app-root');
+  const tabForm = document.getElementById('tab-form');
+  const tabPreview = document.getElementById('tab-preview');
+  if(which === 'form'){
+    root.classList.add('show-form');
+    root.classList.remove('show-preview');
+    tabForm.classList.add('active');
+    tabPreview.classList.remove('active');
+  } else {
+    root.classList.add('show-preview');
+    root.classList.remove('show-form');
+    tabPreview.classList.add('active');
+    tabForm.classList.remove('active');
   }
 }
 
