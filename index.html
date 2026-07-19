@@ -6,6 +6,10 @@
 <title>Rezyume Ustaxonasi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
   :root{
     --ink: #14181f;
@@ -98,6 +102,65 @@
     margin-bottom: 30px;
     line-height:1.6;
   }
+  .auth-box{ margin-bottom: 26px; }
+  .auth-signin{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    width:100%;
+    justify-content:center;
+    background: #fff;
+    color: #33393f;
+    border: 1px solid var(--ink-3);
+    padding: 10px 14px;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size: 12.5px;
+    border-radius: 4px;
+    cursor:pointer;
+  }
+  .auth-signin img{ width:16px; height:16px; }
+  .auth-user{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background: var(--ink);
+    border: 1px solid var(--ink-3);
+    border-radius: 4px;
+    padding: 8px 10px;
+  }
+  .auth-avatar{
+    width:26px; height:26px;
+    border-radius:50%;
+    background: var(--ink-3);
+    flex-shrink:0;
+  }
+  .auth-user span{
+    flex:1;
+    font-size: 12px;
+    color:#e6e3d8;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .auth-signout{
+    background:none;
+    border: 1px solid var(--ink-3);
+    color: var(--text-soft);
+    padding: 5px 9px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    border-radius: 3px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .auth-note{
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 6px;
+    line-height:1.5;
+  }
+
   .field-group{ margin-bottom: 26px; }
   .field-group-label{
     color: var(--amber);
@@ -277,6 +340,163 @@
   }
   .p-empty{ color: #b3b6bd; font-style: italic; font-size: 12.5px; }
 
+  /* ---------- template selector ---------- */
+  .template-bar{
+    display:flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    max-width: 720px;
+    width:100%;
+  }
+  .tmpl-btn{
+    flex:1;
+    background: var(--ink-2);
+    border: 1px solid var(--ink-3);
+    color: #cfd3dc;
+    padding: 9px 10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    border-radius: 4px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+  .tmpl-btn.active{ border-color: var(--amber); color: var(--amber); }
+  .tmpl-btn .lock{ font-size: 10px; opacity:0.8; }
+
+  .premium-banner{
+    max-width: 720px;
+    width:100%;
+    background: var(--ink-2);
+    border: 1px solid var(--amber-dim);
+    border-radius: 5px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    font-size: 12.5px;
+    color: #e6e3d8;
+    display:none;
+  }
+  .premium-banner strong{ color: var(--amber); }
+  .pb-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight:700;
+    color:#f4f2ec;
+    margin-bottom: 14px;
+  }
+  .pb-step{
+    position:relative;
+    padding-left: 26px;
+    margin-bottom: 14px;
+    line-height: 1.6;
+  }
+  .pb-step:last-child{ margin-bottom:0; }
+  .pb-num{
+    position:absolute;
+    left:0; top:0;
+    width:18px; height:18px;
+    background: var(--amber);
+    color: var(--ink);
+    border-radius: 50%;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size: 11px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .pb-card, .pb-contact{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight:700;
+    color: var(--amber);
+    background: var(--ink);
+    border: 1px solid var(--ink-3);
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-top: 6px;
+    display:inline-block;
+    letter-spacing: 0.03em;
+  }
+  .pb-contact-row{
+    display:flex;
+    gap: 8px;
+    flex-wrap:wrap;
+    margin-top: 6px;
+  }
+  .pb-contact-row .pb-contact{ margin-top:0; }
+  .pb-code-row{
+    display:flex;
+    gap:8px;
+    margin-top: 8px;
+  }
+  .pb-code-row input{
+    flex:1;
+    background: var(--ink);
+    border: 1px solid var(--ink-3);
+    color:#f4f2ec;
+    padding: 9px 11px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    border-radius: 3px;
+  }
+  .pb-code-row input:focus{ outline:none; border-color: var(--amber); }
+  .premium-banner .unlock-btn{
+    background: var(--amber);
+    color: var(--ink);
+    border:none;
+    padding: 9px 16px;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size: 12px;
+    border-radius: 3px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .pb-error{
+    color: #e5675c;
+    font-size: 11.5px;
+    margin-top: 6px;
+    min-height: 14px;
+  }
+
+  @media (max-width: 560px){
+    .pb-code-row{ flex-direction:column; }
+  }
+
+  /* ---------- theme: modern (premium) ---------- */
+  #paper.theme-modern{ padding:0; overflow:hidden; }
+  #paper.theme-modern .p-head-band{
+    background: #0f6f66;
+    color: #fff;
+    padding: 34px 44px 26px;
+  }
+  #paper.theme-modern .p-name{ color:#fff; }
+  #paper.theme-modern .p-role{ color: #b7ece2; font-style:normal; font-weight:600; }
+  #paper.theme-modern .p-contact{ color:#d7f2ec; border:none; padding:10px 0 0; margin:0; }
+  #paper.theme-modern .p-body{ padding: 30px 44px 44px; }
+  #paper.theme-modern .p-section-title{ color:#0f6f66; border-bottom:none; padding-left:10px; border-left:3px solid #0f6f66; }
+  #paper.theme-modern .p-item-sub{ color:#0f6f66; font-style:normal; font-weight:600; }
+  #paper.theme-modern .p-skill{ background:#f2645a; color:#fff; }
+
+  /* ---------- theme: minimal (premium) ---------- */
+  #paper.theme-minimal{ font-family: -apple-system, "Segoe UI", Arial, sans-serif; }
+  #paper.theme-minimal .p-head-band{ padding:0 0 18px; }
+  #paper.theme-minimal .p-body{ padding:0; }
+  #paper.theme-minimal .p-name{ font-weight:400; letter-spacing:-0.01em; }
+  #paper.theme-minimal .p-role{ color:#6b6b6b; font-style:normal; }
+  #paper.theme-minimal .p-contact{ color:#6b6b6b; border-bottom:1px solid #000; }
+  #paper.theme-minimal .p-section-title{ color:#000; font-weight:700; border-bottom:1px solid #000; }
+  #paper.theme-minimal .p-item-sub{ color:#4a4a4a; font-style:normal; }
+  #paper.theme-minimal .p-skill{ background:none; border:1px solid #000; color:#000; border-radius:0; }
+
+  @media (max-width: 560px){
+    .template-bar{ flex-wrap:wrap; }
+    .tmpl-btn{ font-size: 10.5px; padding: 8px 6px; }
+  }
+
   @media print{
     body{ background: white; }
     .panel{ display:none; }
@@ -340,6 +560,8 @@
     <div class="brand"><span class="mark">◆</span><h1>Rezyume Ustaxonasi</h1></div>
     <p class="tagline">Ma'lumotlarni to'ldiring — o'ng tomonda rezyumangiz jonli tarzda shakllanadi. Tayyor bo'lgach, PDF sifatida yuklab oling.</p>
 
+    <div id="auth-box" class="auth-box"></div>
+
     <div class="field-group">
       <span class="field-group-label">Shaxsiy ma'lumot</span>
       <label class="sub">To'liq ism</label>
@@ -350,6 +572,8 @@
       <input id="in-phone" placeholder="+998 90 123 45 67">
       <label class="sub">Email</label>
       <input id="in-email" placeholder="aziza@example.com">
+      <label class="sub">Yosh</label>
+      <input id="in-age" type="number" min="14" max="100" placeholder="24">
       <label class="sub">Shahar</label>
       <input id="in-city" placeholder="Toshkent, O'zbekiston">
     </div>
@@ -377,47 +601,198 @@
     </div>
 
     <div class="actions">
-      <button class="btn-primary" onclick="window.print()">PDF sifatida yuklab olish</button>
+      <button class="btn-primary" onclick="saveAsImage()" id="btn-save-desktop">Rasm sifatida saqlash</button>
       <button class="btn-ghost" onclick="fillSample()">Namuna bilan to'ldirish</button>
     </div>
   </div>
 
   <div class="preview-wrap">
-    <div id="paper">
-      <h1 class="p-name" id="p-name">Ismingiz</h1>
-      <p class="p-role" id="p-role">Lavozimingiz</p>
-      <div class="p-contact" id="p-contact"><span class="p-empty">Kontakt ma'lumot chapdan kiritilsin</span></div>
+    <div style="display:flex; flex-direction:column; align-items:center; width:100%;">
 
-      <div class="p-section">
-        <div class="p-section-title">Qisqacha</div>
-        <p class="p-summary p-empty" id="p-summary">Bu yerda sizning qisqacha tavsifingiz chiqadi.</p>
+      <div class="template-bar">
+        <button class="tmpl-btn active" data-tmpl="classic" onclick="selectTemplate('classic')">Klassik</button>
+        <button class="tmpl-btn" data-tmpl="modern" onclick="selectTemplate('modern')">Zamonaviy <span class="lock">🔒</span></button>
+        <button class="tmpl-btn" data-tmpl="minimal" onclick="selectTemplate('minimal')">Minimalist <span class="lock">🔒</span></button>
       </div>
 
-      <div class="p-section">
-        <div class="p-section-title">Ish tajribasi</div>
-        <div id="p-exp"><p class="p-empty">Chapdan tajriba qo'shing.</p></div>
+      <div class="premium-banner" id="premium-banner">
+        <div class="pb-title">Premium shablon — <strong>10 000 so'm</strong></div>
+        <div class="pb-step">
+          <span class="pb-num">1</span>
+          Quyidagi kartaga <strong>10 000 so'm</strong> o'tkazing:
+          <div class="pb-card">9860 0825 1589 8300</div>
+        </div>
+        <div class="pb-step">
+          <span class="pb-num">2</span>
+          To'lov chekini shu manzillardan biriga yuboring:
+          <div class="pb-contact-row">
+            <div class="pb-contact">📱 +998 92 070 92 12</div>
+            <div class="pb-contact">✈️ @Noksgamer</div>
+          </div>
+        </div>
+        <div class="pb-step">
+          <span class="pb-num">3</span>
+          Sizga tasdiqlash kodi yuboriladi — shu yerga kiriting:
+          <div class="pb-code-row">
+            <input id="unlock-code-input" placeholder="Kodni kiriting" maxlength="20">
+            <button class="unlock-btn" onclick="checkUnlockCode()">Tasdiqlash</button>
+          </div>
+          <div id="unlock-error" class="pb-error"></div>
+        </div>
       </div>
 
-      <div class="p-section">
-        <div class="p-section-title">Ta'lim</div>
-        <div id="p-edu"><p class="p-empty">Chapdan ta'lim ma'lumotini qo'shing.</p></div>
+      <div id="paper" class="theme-classic">
+        <div class="p-head-band">
+          <h1 class="p-name" id="p-name">Ismingiz</h1>
+          <p class="p-role" id="p-role">Lavozimingiz</p>
+          <div class="p-contact" id="p-contact"><span class="p-empty">Kontakt ma'lumot chapdan kiritilsin</span></div>
+        </div>
+        <div class="p-body">
+          <div class="p-section">
+            <div class="p-section-title">Qisqacha</div>
+            <p class="p-summary p-empty" id="p-summary">Bu yerda sizning qisqacha tavsifingiz chiqadi.</p>
+          </div>
+
+          <div class="p-section">
+            <div class="p-section-title">Ish tajribasi</div>
+            <div id="p-exp"><p class="p-empty">Chapdan tajriba qo'shing.</p></div>
+          </div>
+
+          <div class="p-section">
+            <div class="p-section-title">Ta'lim</div>
+            <div id="p-edu"><p class="p-empty">Chapdan ta'lim ma'lumotini qo'shing.</p></div>
+          </div>
+
+          <div class="p-section">
+            <div class="p-section-title">Ko'nikmalar</div>
+            <div class="p-skills" id="p-skills"><span class="p-empty">Ko'nikmalaringizni kiriting.</span></div>
+          </div>
+        </div>
       </div>
 
-      <div class="p-section">
-        <div class="p-section-title">Ko'nikmalar</div>
-        <div class="p-skills" id="p-skills"><span class="p-empty">Ko'nikmalaringizni kiriting.</span></div>
-      </div>
     </div>
   </div>
 </div>
 
 <div class="mobile-print-bar">
-  <button onclick="window.print()">PDF sifatida yuklab olish</button>
+  <button onclick="saveAsImage()" id="btn-save-mobile">Rasm sifatida saqlash</button>
 </div>
 
 <script>
+// ── Firebase setup ──
+const firebaseConfig = {
+  apiKey: "AIzaSyCFmHITPapCUMOwqcSOGNmU4sfvrUEi7ik",
+  authDomain: "anketa-tuldiraman.firebaseapp.com",
+  projectId: "anketa-tuldiraman",
+  storageBucket: "anketa-tuldiraman.firebasestorage.app",
+  messagingSenderId: "1091241217580",
+  appId: "1:1091241217580:web:10bc11c6e503f3836a0b89"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+function signInWithGoogle(){
+  auth.signInWithPopup(googleProvider).catch(err => {
+    alert("Kirishda xatolik yuz berdi: " + err.message);
+  });
+}
+
+function signOutUser(){
+  auth.signOut();
+}
+
+function renderAuthBox(user){
+  const box = document.getElementById('auth-box');
+  if(user){
+    const photo = user.photoURL || '';
+    box.innerHTML = `
+      <div class="auth-user">
+        ${photo ? `<img class="auth-avatar" src="${photo}">` : '<div class="auth-avatar"></div>'}
+        <span>${escapeHtml(user.displayName || user.email || '')}</span>
+        <button class="auth-signout" onclick="signOutUser()">Chiqish</button>
+      </div>`;
+  } else {
+    box.innerHTML = `
+      <button class="auth-signin" onclick="signInWithGoogle()">🔵 Google bilan kirish</button>
+      <div class="auth-note">Premium shablonni bir marta ochsangiz, Google akkountingiz orqali istalgan qurilmadan qayta so'ralmaydi.</div>`;
+  }
+}
+
+auth.onAuthStateChanged(async (user) => {
+  renderAuthBox(user);
+  if(user){
+    try{
+      const doc = await db.collection('users').doc(user.uid).get();
+      if(doc.exists && doc.data().premium){
+        premiumUnlocked = true;
+      }
+    } catch(err){
+      console.error('Firestore o\'qishda xatolik:', err);
+    }
+  }
+});
+
 let expCount = 0;
 let eduCount = 0;
+let premiumUnlocked = false; // resets on page reload — see checkUnlockCode() for how this
+                              // is set, and the note there about upgrading to a real gateway.
+let pendingTemplate = null;
+
+// The code(s) you hand out to customers after you personally confirm their card transfer.
+// Change these any time — add as many as you like. This is a manual, low-volume solution:
+// anyone who reads the page source can also see this list, so it is NOT secure against a
+// technically determined person. It's meant to get you your first paying customers while
+// you set up a real Payme/Click merchant checkout (which needs a registered business).
+const VALID_UNLOCK_CODES = ['REZYUME10K'];
+
+function selectTemplate(name){
+  const paper = document.getElementById('paper');
+  const banner = document.getElementById('premium-banner');
+
+  if(name !== 'classic' && !premiumUnlocked){
+    pendingTemplate = name;
+    banner.style.display = 'block';
+    document.getElementById('unlock-error').textContent = '';
+    return;
+  }
+
+  banner.style.display = 'none';
+  paper.classList.remove('theme-classic', 'theme-modern', 'theme-minimal');
+  paper.classList.add('theme-' + name);
+  document.querySelectorAll('.tmpl-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tmpl === name);
+  });
+}
+
+function checkUnlockCode(){
+  const input = document.getElementById('unlock-code-input');
+  const errorEl = document.getElementById('unlock-error');
+  const entered = input.value.trim().toUpperCase();
+
+  if(!VALID_UNLOCK_CODES.includes(entered)){
+    errorEl.textContent = "Kod noto'g'ri. To'lovni tasdiqlagach sizga yuborilgan kodni aniq kiriting.";
+    return;
+  }
+
+  const user = auth.currentUser;
+  if(!user){
+    errorEl.textContent = "Avval yuqoridagi \"Google bilan kirish\" tugmasini bosing, keyin kodni kiriting — shunda to'lovingiz saqlanib qoladi.";
+    return;
+  }
+
+  premiumUnlocked = true;
+  errorEl.textContent = '';
+  if(pendingTemplate){ selectTemplate(pendingTemplate); }
+
+  db.collection('users').doc(user.uid).set({
+    premium: true,
+    unlockedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true }).catch(err => {
+    console.error('Firestore yozishda xatolik:', err);
+  });
+}
 
 function addExp(vals){
   expCount++;
@@ -476,13 +851,14 @@ function render(){
   const phone = document.getElementById('in-phone').value.trim();
   const email = document.getElementById('in-email').value.trim();
   const city = document.getElementById('in-city').value.trim();
+  const age = document.getElementById('in-age').value.trim();
   const summary = document.getElementById('in-summary').value.trim();
   const skills = document.getElementById('in-skills').value.trim();
 
   document.getElementById('p-name').textContent = name || 'Ismingiz';
   document.getElementById('p-role').textContent = role || 'Lavozimingiz';
 
-  const contactParts = [phone, email, city].filter(Boolean);
+  const contactParts = [age ? age + ' yosh' : '', phone, email, city].filter(Boolean);
   const contactEl = document.getElementById('p-contact');
   contactEl.innerHTML = contactParts.length
     ? contactParts.map(p => `<span>${escapeHtml(p)}</span>`).join('')
@@ -541,6 +917,59 @@ function render(){
   }
 }
 
+async function saveAsImage(){
+  const btnDesktop = document.getElementById('btn-save-desktop');
+  const btnMobile = document.getElementById('btn-save-mobile');
+  const busyBtns = [btnDesktop, btnMobile].filter(Boolean);
+  busyBtns.forEach(b => { b.disabled = true; b.dataset.origText = b.textContent; b.textContent = 'Tayyorlanmoqda…'; });
+
+  // Make sure the paper is actually visible/rendered before capturing (important on mobile
+  // where the preview column is display:none while the "Forma" tab is active).
+  const previewWrap = document.querySelector('.preview-wrap');
+  const prevInlineDisplay = previewWrap.style.display;
+  previewWrap.style.display = 'flex';
+
+  try{
+    const paperEl = document.getElementById('paper');
+    const canvas = await html2canvas(paperEl, {
+      scale: 2,
+      backgroundColor: '#fdfcf9',
+      useCORS: true
+    });
+
+    canvas.toBlob(async (blob) => {
+      const fileName = 'rezyume.png';
+
+      // On phones (Android Chrome, iOS Safari 15+) this opens the native share sheet,
+      // which includes a direct "Save Image" / "Save to Photos" option → true gallery save.
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'Rezyume' });
+          return;
+        } catch (shareErr) {
+          // user cancelled the share sheet, or share failed — fall through to plain download
+        }
+      }
+
+      // Fallback (desktop browsers, or if share isn't supported): normal file download.
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, 'image/png');
+  } catch(err){
+    alert('Rasm yaratishda xatolik yuz berdi. Qaytadan urinib ko\'ring.');
+  } finally {
+    previewWrap.style.display = prevInlineDisplay;
+    busyBtns.forEach(b => { b.disabled = false; b.textContent = b.dataset.origText; });
+  }
+}
+
 function switchTab(which){
   const root = document.getElementById('app-root');
   const tabForm = document.getElementById('tab-form');
@@ -569,6 +998,7 @@ function fillSample(){
   document.getElementById('in-role').value = 'Frontend dasturchi';
   document.getElementById('in-phone').value = '+998 90 123 45 67';
   document.getElementById('in-email').value = 'aziza.karimova@example.com';
+  document.getElementById('in-age').value = '24';
   document.getElementById('in-city').value = 'Toshkent, O\'zbekiston';
   document.getElementById('in-summary').value = "3 yillik tajribaga ega frontend dasturchi. React va TypeScript yordamida foydalanuvchi interfeyslarini yaratishga ixtisoslashganman. Jamoada ishlash va tez o'rganishga qiziqaman.";
   document.getElementById('exp-list').innerHTML = '';
@@ -587,7 +1017,7 @@ addExp();
 addEdu();
 render();
 
-document.querySelectorAll('#in-name, #in-role, #in-phone, #in-email, #in-city, #in-summary, #in-skills')
+document.querySelectorAll('#in-name, #in-role, #in-phone, #in-email, #in-age, #in-city, #in-summary, #in-skills')
   .forEach(el => el.addEventListener('input', render));
 </script>
 
